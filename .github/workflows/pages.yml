@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
       # The site pages are generated from the root README/CONTRIBUTING/etc.
       - name: Generate pages
