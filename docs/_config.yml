@@ -1,0 +1,27 @@
+title: errorx
+description: Typed, layered errors for Go services — registry, HTTP problem responses, adapters.
+remote_theme: just-the-docs/just-the-docs
+
+url: https://bakhod1r.github.io
+baseurl: /errorx
+
+aux_links:
+  GitHub: https://github.com/bakhod1r/errorx
+  pkg.go.dev: https://pkg.go.dev/github.com/bakhod1r/errorx
+aux_links_new_tab: true
+
+search_enabled: true
+heading_anchors: true
+color_scheme: dark
+
+back_to_top: true
+back_to_top_text: Back to top
+
+plugins:
+  - jekyll-remote-theme
+  - jekyll-seo-tag
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor

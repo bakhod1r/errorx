@@ -1,0 +1,97 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vet:
+    name: vet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      - name: Vet
+        run: go vet ./...
+
+  # staticcheck is not run on its own: golangci-lint below runs it (see
+  # .golangci.yml), and only golangci-lint honors the //nolint directives this
+  # tree uses, so a standalone run would fail on suppressions that are
+  # deliberate.
+  golangci:
+    name: golangci-lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: latest
+
+  gofmt:
+    name: gofmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt'd:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+  tidy:
+    name: go mod tidy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      - name: Verify go.mod is tidy
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+
+  root-deps:
+    name: root package stays driver-free
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      # Importing errorx must never drag in pgx, go-redis, or MinIO. Those
+      # belong to the adapters under ./adapter.
+      - name: Assert no driver imports from the root package
+        run: |
+          deps="$(go list -deps . | grep -E 'jackc/pgx|redis/go-redis|minio/minio-go' || true)"
+          if [ -n "$deps" ]; then
+            echo "root package pulled in a driver dependency:"
+            echo "$deps"
+            exit 1
+          fi
